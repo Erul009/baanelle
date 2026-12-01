@@ -8,3 +8,5 @@ data/admin.json
 data/messages.json
 data/subscribers.json
 _site/
+.env
+.env.local

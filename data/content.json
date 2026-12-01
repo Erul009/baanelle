@@ -1,6 +1,6 @@
 {
-    "rev":  10,
-    "updatedAt":  "2026-11-02T11:08:39",
+    "rev":  11,
+    "updatedAt":  "2026-12-01T11:29:57",
     "categories":  [
                        {
                            "key":  "sofa",
@@ -443,26 +443,6 @@
                                                      "ดำด้าน"
                                                  ]
                                   }
-                  },
-                  {
-                      "slug":  "zontes-399ggg",
-                      "name":  "zontes 399GGG",
-                      "category":  "sofa",
-                      "price":  0,
-                      "image":  "assets/images/uploads/gemini-generated-image-flon1uflon1uflon-20261102-110827-fb38.jpg",
-                      "images":  [
-                                     "assets/images/uploads/gemini-generated-image-flon1uflon1uflon-20261102-110827-fb38.jpg"
-                                 ],
-                      "short":  "",
-                      "description":  "",
-                      "materials":  "",
-                      "dims":  "",
-                      "lead":  "",
-                      "details":  [
-
-                                  ],
-                      "featured":  false,
-                      "year":  2026
                   }
               ]
 }

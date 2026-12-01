@@ -89,6 +89,9 @@
     save: function (payload) {
       return request('PUT', 'api/content', payload);
     },
+    describe: function (payload) {
+      return request('POST', 'api/ai/describe', payload);
+    },
     upload: function (name, data) {
       return request('POST', 'api/upload', { name: name, data: data });
     },
@@ -484,6 +487,7 @@
       '</div>' +
       '<label class="field"><span>คำอธิบายสั้น (บรรทัดเดียว)</span><input id="f-short" name="short" type="text" value="' + esc(d.short) + '" placeholder="กำมะหยี่ 3 ที่นั่ง · เขียวมอส" /></label>' +
       '<label class="field"><span>คำอธิบายเต็ม</span><textarea id="f-description" name="description" rows="4">' + esc(d.description) + '</textarea></label>' +
+      '<div class="ai-row"><button class="btn btn--ghost btn--sm" type="button" id="ai-describe">AI เขียนคำอธิบาย</button><span class="ai-row__hint">ให้ AI ช่วยร่างคำโปรย คำอธิบาย และรายการเด่นจากชื่อกับสเปกที่กรอก (ผ่าน RouterPlus)</span></div>' +
       '</section>' +
 
       /* ---------- รูปภาพ ---------- */
@@ -619,6 +623,45 @@
     $('#gen-slug').addEventListener('click', function () {
       $('#f-slug').value = autoSlug();
       markDirty();
+    });
+
+    $('#ai-describe').addEventListener('click', function () {
+      var btn = this;
+      var name = $('#f-name').value.trim();
+      if (!name) {
+        toast('กรอกชื่อผลงานก่อน แล้วค่อยให้ AI ช่วยเขียน', true);
+        $('#f-name').focus();
+        return;
+      }
+      var label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'กำลังเขียน…';
+      api
+        .describe({
+          name: name,
+          category: $('#f-category').value,
+          price: Number($('#f-price').value || 0),
+          lead: $('#f-lead').value.trim(),
+          short: $('#f-short').value.trim(),
+          materials: $('#f-materials').value.trim(),
+          dims: $('#f-dims').value.trim()
+        })
+        .then(function (res) {
+          if (res.short) $('#f-short').value = res.short;
+          if (res.description) $('#f-description').value = res.description;
+          if (res.details && res.details.length) $('#f-details').value = res.details.join('\n');
+          if (res.materials && !$('#f-materials').value.trim()) $('#f-materials').value = res.materials;
+          if (res.dims && !$('#f-dims').value.trim()) $('#f-dims').value = res.dims;
+          markDirty();
+          toast('AI เขียนให้แล้ว — อ่านตรวจก่อนกดบันทึก');
+        })
+        .catch(function (err) {
+          toast(err.message || 'AI ตอบไม่สำเร็จ', true);
+        })
+        .then(function () {
+          btn.disabled = false;
+          btn.textContent = label;
+        });
     });
 
     $('#f-name').addEventListener('blur', function (e) {

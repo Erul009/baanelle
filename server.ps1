@@ -22,6 +22,17 @@ $cookieName = 'bb_admin'
 $sessionHours = 8
 $maxBody    = 14MB
 
+# ---------------------------------------------------------------- AI (RouterPlus)
+# ฟีเจอร์ AI ของหลังบ้านเรียกผ่าน gateway เดียว (API แบบ OpenAI-compatible)
+# คีย์อ่านจาก environment เท่านั้น: ROUTERPLUS_API_KEY — ไม่เก็บคีย์ในไฟล์หรือใน git
+# อยากกลับไปใช้ผู้ให้บริการเดิม: แค่ไม่ตั้งคีย์ ฟีเจอร์ AI จะปิดเอง เว็บและหลังบ้านทำงานเหมือนเดิม
+# (หรือชี้ ROUTERPLUS_BASE_URL ไปยังบริการอื่นที่รองรับ OpenAI API)
+$aiBaseUrl   = 'https://api.routerplus.com/v1'
+$aiModel     = 'gpt-4o-mini'
+$aiMaxTokens = 900
+if ($env:ROUTERPLUS_BASE_URL) { $aiBaseUrl = ([string]$env:ROUTERPLUS_BASE_URL).TrimEnd('/') }
+if ($env:ROUTERPLUS_MODEL) { $aiModel = [string]$env:ROUTERPLUS_MODEL }
+
 $types = @{
   '.html'  = 'text/html; charset=utf-8'
   '.css'   = 'text/css; charset=utf-8'
@@ -306,6 +317,82 @@ function Limit-Text([string]$s, [int]$max) {
   $t = ([string]$s).Trim()
   if ($t.Length -gt $max) { $t = $t.Substring(0, $max) }
   return $t
+}
+
+# ---------------------------------------------------------------- AI (RouterPlus)
+$script:AiHits = New-Object System.Collections.ArrayList
+
+function Get-AiKey {
+  $key = [string]$env:ROUTERPLUS_API_KEY
+  if ([string]::IsNullOrWhiteSpace($key)) { return '' }
+  return $key.Trim()
+}
+
+# เรียก POST /chat/completions บน gateway แล้วคืนข้อความที่โมเดลตอบ
+# เรียก client RouterPlus (tools\routerplus-chat.js ผ่าน Windows Script Host)
+function Invoke-AiChat([string]$systemPrompt, [string]$userPrompt) {
+  if (-not (Get-AiKey)) { throw 'ยังไม่ได้ตั้งค่า ROUTERPLUS_API_KEY' }
+  $client = Join-Path $root 'tools\routerplus-chat.js'
+  if (-not (Test-Path $client)) { throw 'ไม่พบ client ของ RouterPlus (tools\routerplus-chat.js)' }
+  $cscript = Join-Path $env:SystemRoot 'System32\cscript.exe'
+  if (-not (Test-Path $cscript)) { $cscript = 'cscript.exe' }
+
+  $payload = @{
+    model       = $aiModel
+    max_tokens  = $aiMaxTokens
+    temperature = 0.7
+    messages    = @(
+      @{ role = 'system'; content = $systemPrompt },
+      @{ role = 'user'; content = $userPrompt }
+    )
+  }
+
+  $inFile  = [System.IO.Path]::GetTempFileName()
+  $outFile = [System.IO.Path]::GetTempFileName()
+  try {
+    [System.IO.File]::WriteAllText($inFile, ($payload | ConvertTo-Json -Depth 8 -Compress), (New-Object System.Text.UTF8Encoding($false)))
+    & $cscript //nologo //E:JScript $client $inFile $outFile | Out-Null
+
+    $raw = [System.IO.File]::ReadAllText($outFile)
+    $nl = $raw.IndexOf("`n")
+    if ($nl -lt 1) { throw 'client ของ RouterPlus ไม่ได้ตอบกลับ' }
+    $status = $raw.Substring(0, $nl).Trim()
+    $body = $raw.Substring($nl + 1)
+    if ($status -eq 'ERR') { throw $body.Trim() }
+
+    $code = 0
+    if (-not [int]::TryParse($status, [ref]$code)) { throw 'client ของ RouterPlus ตอบสถานะไม่ถูกต้อง' }
+    if ($code -lt 200 -or $code -ge 300) {
+      $msg = $body.Trim()
+      try {
+        $err = $msg | ConvertFrom-Json
+        if ($err.error.message) { $msg = [string]$err.error.message }
+      } catch { }
+      throw ('RouterPlus ตอบ ' + $code + ': ' + (Limit-Text $msg 300))
+    }
+
+    $res = $body | ConvertFrom-Json
+    $text = ''
+    if ($res.choices -and $res.choices.Count -gt 0) { $text = [string]$res.choices[0].message.content }
+    if ([string]::IsNullOrWhiteSpace($text)) { throw 'RouterPlus ตอบกลับมาโดยไม่มีข้อความ' }
+    return @{
+      text  = $text.Trim()
+      model = [string]$res.model
+      cost  = $res.usage.cost
+    }
+  } finally {
+    Remove-Item $inFile -Force -ErrorAction SilentlyContinue
+    Remove-Item $outFile -Force -ErrorAction SilentlyContinue
+  }
+}
+
+# โมเดลอาจห่อ JSON ด้วย ``` — ตัดเอาเฉพาะก้อน JSON ก้อนแรก
+function Get-AiJsonText([string]$text) {
+  $t = [regex]::Replace(([string]$text), '```[a-zA-Z]*', '')
+  $start = $t.IndexOf('{')
+  $end   = $t.LastIndexOf('}')
+  if ($start -ge 0 -and $end -gt $start) { $t = $t.Substring($start, $end - $start + 1) }
+  return $t.Trim()
 }
 
 function Get-QueryValue([string]$query, [string]$name) {
@@ -860,6 +947,79 @@ while ($true) {
           $script:Sessions.Clear()
           $cookie = "$cookieName=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"
           Send-Json $stream '200 OK' @{ ok = $true } @{ 'Set-Cookie' = $cookie }
+          continue
+        }
+        '^POST /api/ai/describe$' {
+          if (-not (Get-AiKey)) {
+            Send-Json $stream '503 Service Unavailable' @{ ok = $false; error = 'ยังไม่ได้ตั้งค่า ROUTERPLUS_API_KEY — ใส่คีย์แล้วเปิดเซิร์ฟเวอร์ใหม่' } $null
+            continue
+          }
+          $data = $null
+          try { $data = $req.body | ConvertFrom-Json } catch {
+            Send-Json $stream '400 Bad Request' @{ ok = $false; error = 'JSON ไม่ถูกต้อง' } $null
+            continue
+          }
+          $name = Limit-Text (([string]$data.name) -replace '\s+', ' ') 120
+          if (-not $name) {
+            Send-Json $stream '400 Bad Request' @{ ok = $false; error = 'กรอกชื่อผลงานก่อน แล้วค่อยให้ AI ช่วยเขียน' } $null
+            continue
+          }
+
+          # กันค่าใช้จ่าย: ไม่เกิน 20 ครั้งใน 10 นาที
+          $now = Get-Date
+          while ($script:AiHits.Count -gt 0 -and ($now - $script:AiHits[0]).TotalMinutes -gt 10) {
+            $script:AiHits.RemoveAt(0)
+          }
+          if ($script:AiHits.Count -ge 20) {
+            Send-Json $stream '429 Too Many Requests' @{ ok = $false; error = 'เรียก AI บ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' } $null
+            continue
+          }
+
+          $facts = @('ชื่อผลงาน: ' + $name)
+          $cat = Limit-Text ([string]$data.category) 80
+          if ($cat) { $facts += 'หมวดหมู่: ' + $cat }
+          $price = [string]$data.price
+          if ($price -and $price -ne '0') { $facts += 'ราคาเริ่มต้น: ' + $price + ' บาท' }
+          $lead = Limit-Text ([string]$data.lead) 60
+          if ($lead) { $facts += 'ระยะผลิต: ' + $lead }
+          $mat = Limit-Text ([string]$data.materials) 200
+          if ($mat) { $facts += 'วัสดุ: ' + $mat }
+          $dims = Limit-Text ([string]$data.dims) 200
+          if ($dims) { $facts += 'ขนาด: ' + $dims }
+          $old = Limit-Text ([string]$data.short) 120
+          if ($old) { $facts += 'คำโปรยเดิม: ' + $old }
+
+          $systemPrompt = 'คุณเป็นนักเขียนคำโฆษณาของ BAANELLE สตูดิโอเฟอร์นิเจอร์งานมือ ภาษาไทย โทนอบอุ่น เรียบ ตรงไปตรงมา ห้ามใช้ emoji ห้ามแต่งตัวเลขสเปกหรือราคาที่ไม่ได้ให้มา ตอบเป็น JSON เท่านั้นในรูปแบบ {"short":"...","description":"...","details":["..."],"materials":"...","dims":"..."} โดย short เป็นคำโปรยบรรทัดเดียวไม่เกิน 60 ตัวอักษร description ยาว 2-3 ประโยค details เป็น 4-5 ข้อสั้น ๆ ส่วน materials และ dims ใส่เฉพาะเมื่อมีข้อมูลจริง ไม่งั้นให้เป็นสตริงว่าง'
+          $userPrompt = "เขียนคำอธิบายผลงานชิ้นนี้เป็นภาษาไทย:`n" + ($facts -join "`n")
+
+          try {
+            $reply = Invoke-AiChat $systemPrompt $userPrompt
+          } catch {
+            Send-Json $stream '502 Bad Gateway' @{ ok = $false; error = ('ติดต่อ RouterPlus ไม่สำเร็จ: ' + [string]$_.Exception.Message) } $null
+            continue
+          }
+          [void]$script:AiHits.Add($now)
+
+          $parsed = $null
+          try { $parsed = (Get-AiJsonText $reply.text) | ConvertFrom-Json } catch { }
+
+          $out = [ordered]@{ ok = $true; ai = $true; model = $reply.model; cost = $reply.cost }
+          if ($parsed) {
+            $out.short = Limit-Text ([string]$parsed.short) 120
+            $out.description = Limit-Text ([string]$parsed.description) 900
+            $details = @()
+            foreach ($item in @($parsed.details)) {
+              $line = Limit-Text ([string]$item) 160
+              if ($line) { $details += $line }
+            }
+            if ($details.Count -gt 6) { $details = $details[0..5] }
+            $out.details = $details
+            $out.materials = Limit-Text ([string]$parsed.materials) 200
+            $out.dims = Limit-Text ([string]$parsed.dims) 200
+          } else {
+            $out.description = Limit-Text $reply.text 900
+          }
+          Send-Json $stream '200 OK' $out $null
           continue
         }
         '^GET /api/messages$' {

@@ -390,8 +390,7 @@
       new Date().getFullYear() +
       ' ' +
       B.name +
-      ' Furniture Design · ' +
-      B.address +
+      ' Furniture Design' +
       '</p>' +
       logo('index.html', 'logo--footer') +
       '<a class="footer__admin" href="admin.html">จัดการเว็บไซต์</a>' +

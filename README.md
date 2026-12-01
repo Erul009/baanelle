@@ -31,6 +31,7 @@
 - อ่าน/ลบ **ข้อความจากฟอร์มติดต่อ** (มีตัวเลขแจ้งข้อความที่ยังไม่อ่านในเมนูด้านซ้าย)
 - ดู **รายชื่อผู้สมัครรับข่าวสาร** ท้ายเว็บ (อีเมล + วันที่สมัคร), ลบรายชื่อ, คัดลอกอีเมลทั้งหมดไปใช้ต่อ
 - เปลี่ยน **โลโก้เว็บ** และ **ไอคอนแท็บ** ได้เองทุกเมื่อ (อัปโหลดรูปแล้วมีผลกับทุกหน้าทันที)
+- ให้ **AI ช่วยเขียนคำอธิบายผลงาน** (คำโปรย, คำอธิบายเต็ม, รายการเด่น) ผ่าน RouterPlus — ดูหัวข้อ “ฟีเจอร์ AI (RouterPlus)”
 - เปลี่ยนรหัสผ่าน, ออกจากระบบ
 
 หลังกดบันทึก ให้ **refresh หน้าเว็บ** (แท็บที่เปิดดูอยู่) เพื่อเห็นข้อมูลใหม่
@@ -92,11 +93,36 @@
 | `GET` | `/sitemap.xml` | – | sitemap สร้างจากผลงาน+หน้าหลัก (URL อิง Host ที่เรียก) |
 | `GET` | `/robots.txt` | – | robots + ลิงก์ sitemap |
 | `POST` | `/api/contact` | – | ฟอร์มติดต่อหน้าเว็บ (จำกัด 10 ข้อความ/10 นาที) |
+| `POST` | `/api/ai/describe` | ✓ | ให้ AI ร่างคำอธิบายผลงาน (ใช้ `ROUTERPLUS_API_KEY`; ไม่ตั้งคีย์จะได้ `503`) |
 | `GET` | `/api/messages` | ✓ | ข้อความทั้งหมด + จำนวนที่ยังไม่อ่าน |
 | `POST` | `/api/messages/read` | ✓ | `{ id, read }` หรือ `{ all: true, read }` |
 | `DELETE` | `/api/messages?id=…` | ✓ | ลบข้อความ |
 
 `baseRev` ที่ไม่ตรงกับข้อมูลปัจจุบันจะได้ `409` เพื่อกันการเขียนทับกัน
+
+## ฟีเจอร์ AI (RouterPlus)
+
+ปุ่ม **“AI เขียนคำอธิบาย”** ในหน้าแก้ไขผลงาน (หลังบ้าน) ให้โมเดลช่วยร่างคำโปรย คำอธิบายเต็ม
+และรายการเด่นจากชื่อผลงานกับสเปกที่กรอกไว้ — เรียกผ่าน gateway **RouterPlus** (API แบบ OpenAI-compatible)
+ที่ `https://api.routerplus.com/v1` ด้วยโมเดล `gpt-4o-mini`
+
+1. เข้าสู่ระบบที่ <https://app.routerplus.com> แล้วสร้าง API key (ขึ้นต้นด้วย `tm_vk_`)
+2. ตั้งค่า environment variable ก่อนเปิดเซิร์ฟเวอร์ (คีย์อยู่บนเครื่องเท่านั้น ไม่ถูกเขียนลงไฟล์หรือ git)
+   ```powershell
+   $env:ROUTERPLUS_API_KEY = 'tm_vk_...'
+   .\open-site.cmd
+   ```
+   หรือในหน้าต่าง cmd: `set ROUTERPLUS_API_KEY=tm_vk_...` แล้วรัน `open-site.cmd`
+3. เข้าหลังบ้าน → เปิดผลงาน → กด **“AI เขียนคำอธิบาย”** แล้วตรวจข้อความก่อนบันทึก
+
+ถ้าไม่ได้ตั้งคีย์ ฟีเจอร์ AI จะแจ้งเตือนและปิดตัวเอง ส่วนเว็บและหลังบ้านยังทำงานปกติทุกอย่าง
+ตัวเรียก API อยู่ใน `tools/routerplus-chat.js` ซึ่งใช้ Windows Script Host ที่มีมาใน Windows อยู่แล้ว
+(ไม่ต้องติดตั้ง Node.js หรือ Python) และอ่านคีย์จาก environment เฉพาะตอนเซิร์ฟเวอร์เรียกเท่านั้น
+กลับไปใช้ผู้ให้บริการเดิมได้โดยไม่ต้องแก้โค้ด (แค่ไม่ตั้ง `ROUTERPLUS_API_KEY`) หรือจะชี้
+`ROUTERPLUS_BASE_URL` / `ROUTERPLUS_MODEL` ไปยังบริการอื่นที่รองรับ OpenAI API ก็ได้
+รายชื่อตัวแปรอยู่ใน `.env.example` (ค่าคีย์เว้นว่างไว้เสมอ)
+
+> บน GitHub Pages ไม่มีเซิร์ฟเวอร์ PowerShell ฟีเจอร์ AI จึงใช้ได้เฉพาะตอนเปิดเว็บในเครื่อง
 
 ## เรื่องฟอร์มติดต่อ
 
@@ -133,6 +159,7 @@
 
 ```
 open-site.cmd                 เปิดเว็บ + ระบบหลังบ้าน (ดับเบิลคลิก)
+.env.example                  รายชื่อ environment variable ที่ต้องตั้ง (ค่าว่าง)
 server.ps1                เซิร์ฟเวอร์ + API + ระบบล็อกอิน
 index.html  works.html  work.html  about.html  contact.html  admin.html
 favicon.svg
@@ -155,6 +182,9 @@ assets/
   images/                 รูปผลงาน + images/uploads/ (รูปผลงาน) + images/site-logo/ (โลโก้)
   fonts/                  ฟอนต์ woff2
   logo.svg
+
+tools/
+  routerplus-chat.js      client ของ gateway RouterPlus (server.ps1 เรียกผ่าน Windows Script Host)
 ```
 
 ## หมายเหตุ
@@ -163,6 +193,7 @@ assets/
 - หน้าเว็บใช้ JavaScript แบบ classic script จึงเปิด `index.html` ตรง ๆ ผ่าน `file://` ได้
   (แต่จะเห็นเฉพาะข้อมูลใน `content.js` ตอนที่เปิดล่าสุด และอัปโหลดรูปไม่ได้)
 - ระบบหลังบ้านทำงานเฉพาะตอน `open-site.cmd` เปิดอยู่
+- ฟีเจอร์ AI ในหลังบ้าน (`/api/ai/describe`) ต้องมี `ROUTERPLUS_API_KEY` ใน environment ของเซิร์ฟเวอร์
 - เว็บจริงอยู่บน GitHub Pages: <https://erul009.github.io/baanelle/> (เฉพาะหน้าเว็บ static ส่วนหลังบ้านยังต้องรันในเครื่อง)
 
 ## ขึ้นเว็บจริงด้วย GitHub Pages
@@ -187,3 +218,21 @@ assets/
 ส่วน `data/messages.json`, `data/subscribers.json`, `data/admin.json` ถูกกันออกจาก git เพื่อไม่ให้ข้อมูลลูกค้าหลุด
 
 หมายเหตุ: บน Pages ฟอร์มติดต่อจะเปลี่ยนเป็นปุ่ม “ส่งทางอีเมลแทน” และช่องข่าวสารจะแจ้งให้ติดต่อทางอีเมล/ไลน์
+
+### แก้เนื้อหาออนไลน์จากที่ไหนก็ได้ (Pages CMS)
+
+repo นี้ตั้งค่า [Pages CMS](https://app.pagescms.org) ไว้แล้วในไฟล์ `.pages.yml`
+เป็น CMS แบบ Git-based: แก้เนื้อหาบนเว็บแล้วระบบ commit ลง `main` ให้ GitHub Pages build ใหม่เอง
+ไม่ต้องมีเซิร์ฟเวอร์หรือฐานข้อมูล
+
+1. เปิด <https://app.pagescms.org> แล้วเลือก **Sign in with GitHub**
+2. อนุญาต (Install) GitHub App ให้เข้าถึง repo `baanelle`
+3. เลือก repo — เมนูซ้ายจะมี **ผลงาน / สินค้า**, **โลโก้และไอคอน**, **ข้อความหน้าเว็บ (JSON)**
+4. แก้เสร็จกด **Save** = commit ลง `main` → workflow deploy ใหม่ภายใน ~30 วินาที
+5. รูปที่อัปโหลดจะถูกเก็บที่ `assets/images/uploads/` ให้อัตโนมัติ
+
+ทุกครั้งที่ build สคริปต์ `.github/build-pages.py` จะสร้าง `assets/js/content.js` จาก `data/content.json`
+และต่อท้าย `text.js` ด้วยข้อความที่แก้ใน `data/pages.json` เว็บจริงจึงตรงกับไฟล์ JSON เสมอ
+(ข้อความหน้าเว็บแก้แบบฟอร์มสวย ๆ ได้ที่ `admin.html` ในเครื่องเหมือนเดิม)
+
+`admin.html` (หลังบ้านในเครื่อง) ยังใช้ได้เหมือนเดิม แต่ไม่ได้ขึ้นเว็บ

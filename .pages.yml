@@ -1,0 +1,127 @@
+# ตั้งค่าหน้าแก้เนื้อหาออนไลน์ด้วย Pages CMS (https://app.pagescms.org)
+# ไฟล์นี้อธิบายว่า JSON ไฟล์ไหนแก้ได้ และมีช่องอะไรบ้าง — ไม่เกี่ยวกับการ build เว็บ
+media:
+  input: assets/images/uploads
+  output: assets/images/uploads
+
+settings:
+  content:
+    merge: true # เก็บคีย์ที่ไม่ได้อยู่ใน fields ไว้ (rev, updatedAt ฯลฯ)
+
+content:
+  - name: products
+    label: ผลงาน / สินค้า
+    type: file
+    path: data/content.json
+    format: json
+    fields:
+      - name: categories
+        label: หมวดหมู่
+        type: object
+        list: true
+        fields:
+          - name: key
+            label: รหัสหมวด (อังกฤษ ใช้เชื่อมกับผลงาน)
+            type: string
+            required: true
+          - name: label
+            label: ชื่อหมวด (ไทย)
+            type: string
+            required: true
+          - name: blurb
+            label: คำโปรยสั้น ๆ
+            type: string
+          - name: image
+            label: รูปประกอบหมวด
+            type: image
+      - name: works
+        label: รายการผลงาน
+        type: object
+        list: true
+        fields:
+          - name: slug
+            label: ลิงก์ของชิ้นงาน (อังกฤษ เช่น sofa-nern-sai)
+            type: string
+            required: true
+          - name: name
+            label: ชื่อชิ้นงาน
+            type: string
+            required: true
+          - name: category
+            label: หมวด
+            type: select
+            options:
+              values:
+                - sofa
+                - chair
+                - table
+                - storage
+                - bed
+                - lighting
+          - name: price
+            label: ราคา (บาท)
+            type: number
+          - name: image
+            label: รูปหลัก
+            type: image
+          - name: images
+            label: รูปเพิ่มเติม
+            type: image
+            list: true
+          - name: short
+            label: คำอธิบายสั้น
+            type: string
+          - name: description
+            label: รายละเอียด
+            type: text
+          - name: materials
+            label: วัสดุ
+            type: text
+          - name: dims
+            label: ขนาด
+            type: string
+          - name: lead
+            label: ระยะเวลาผลิต
+            type: string
+          - name: details
+            label: จุดเด่น (ทีละบรรทัด)
+            type: string
+            list: true
+          - name: featured
+            label: แสดงในผลงานคัดสรร
+            type: boolean
+          - name: year
+            label: ปี
+            type: number
+          - name: badge
+            label: ป้ายกำกับ (เช่น ใหม่ / ขายดี)
+            type: string
+          - name: options
+            label: ตัวเลือก
+            type: object
+            fields:
+              - name: name
+                label: หัวข้อตัวเลือก
+                type: string
+              - name: values
+                label: ตัวเลือกที่มี
+                type: string
+                list: true
+
+  - name: site
+    label: โลโก้และไอคอน
+    type: file
+    path: data/site.json
+    format: json
+    fields:
+      - name: logo
+        label: โลโก้ (PNG พื้นโปร่งใส)
+        type: image
+      - name: icon
+        label: ไอคอนเว็บ (favicon)
+        type: image
+
+  - name: pageTexts
+    label: ข้อความหน้าเว็บ (JSON)
+    type: file
+    path: data/pages.json

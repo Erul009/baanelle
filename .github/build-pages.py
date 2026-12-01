@@ -41,6 +41,43 @@ def read_content():
         raise SystemExit("อ่าน data/content.json ไม่ได้: %s" % err)
 
 
+def write_public_data():
+    """สร้าง content.js / text.js ของเว็บจาก JSON ที่แก้ผ่านหลังบ้านหรือ Pages CMS"""
+    js_dir = OUT / "assets" / "js"
+    if not js_dir.is_dir():
+        return
+
+    content_path = ROOT / "data" / "content.json"
+    if content_path.exists():
+        content = read_content()
+        payload = {k: content[k] for k in ("rev", "updatedAt", "categories", "works") if k in content}
+        js = (
+            "/* สร้างอัตโนมัติจาก data/content.json — แก้ที่ระบบหลังบ้านหรือ Pages CMS */\n"
+            "window.BAANELLE_CONTENT = %s;\n"
+            % json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        )
+        (js_dir / "content.js").write_text(js, encoding="utf-8")
+
+    text_js = js_dir / "text.js"
+    pages_path = ROOT / "data" / "pages.json"
+    if pages_path.exists() and text_js.is_file():
+        overrides = {}
+        try:
+            pages = json.loads(pages_path.read_text(encoding="utf-8-sig"))
+            for key, value in (pages.get("t") or {}).items():
+                if isinstance(value, str) and value.strip():
+                    overrides[key] = value
+        except Exception as err:  # noqa: BLE001
+            raise SystemExit("อ่าน data/pages.json ไม่ได้: %s" % err)
+        if overrides:
+            text_js.write_text(
+                text_js.read_text(encoding="utf-8")
+                + "\n/* ข้อความที่แก้จากหลังบ้าน / Pages CMS */\nwindow.BAANELLE_TEXT.overrides = %s;\n"
+                % json.dumps(overrides, ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -62,6 +99,8 @@ def main():
         if src.exists():
             (OUT / "data").mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, OUT / "data" / name)
+
+    write_public_data()
 
     base = base_url()
     content = read_content()

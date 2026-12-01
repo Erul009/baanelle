@@ -10,7 +10,8 @@
 
   // ข้อความที่แก้ได้จากหลังบ้าน
   var TEXTDEF = (window.BAANELLE_TEXT && window.BAANELLE_TEXT.defaults) || {};
-  var TXT = {};
+  // ข้อความที่แก้ไว้แล้ว (จาก api/pages หรือ text.js ที่ build ต่อท้ายบน Pages)
+  var TXT = (window.BAANELLE_TEXT && window.BAANELLE_TEXT.overrides) || {};
 
   /* ---------- ไอคอน ---------- */
   var ICON = {

@@ -1,0 +1,90 @@
+"""เตรียมไฟล์สำหรับ GitHub Pages: คัดลอกเฉพาะไฟล์ที่เว็บต้องใช้ + สร้าง robots.txt / sitemap.xml
+
+ใช้ URL จริงของ repo อัตโนมัติ (ไม่ต้องแก้ชื่อบัญชีด้วยมือ):
+  https://<owner>.github.io/<repo>/        (repo ปกติ)
+  https://<owner>.github.io/               (repo ชื่อ <owner>.github.io)
+"""
+
+import json
+import os
+import pathlib
+import shutil
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "_site"
+
+PAGES = ["index.html", "works.html", "work.html", "about.html", "contact.html", "404.html"]
+EXTRA = ["favicon.svg", ".nojekyll"]
+DIRS = ["assets"]
+
+
+def base_url():
+    owner = os.environ.get("GITHUB_REPOSITORY_OWNER", "").strip()
+    repo = (os.environ.get("GITHUB_REPOSITORY") or "").split("/")[-1]
+    if not owner:
+        raise SystemExit("ไม่พบ GITHUB_REPOSITORY_OWNER — สคริปต์นี้ออกแบบให้รันบน GitHub Actions")
+    if repo.lower() == owner.lower() + ".github.io":
+        return "https://%s.github.io/" % owner
+    return "https://%s.github.io/%s/" % (owner, repo)
+
+
+def read_content():
+    path = ROOT / "data" / "content.json"
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except Exception as err:  # noqa: BLE001
+        raise SystemExit("อ่าน data/content.json ไม่ได้: %s" % err)
+
+
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True)
+
+    for name in PAGES + EXTRA:
+        src = ROOT / name
+        if src.exists():
+            shutil.copy2(src, OUT / name)
+
+    for name in DIRS:
+        src = ROOT / name
+        if src.is_dir():
+            shutil.copytree(src, OUT / name, dirs_exist_ok=True)
+
+    base = base_url()
+    content = read_content()
+    works = content.get("works") or []
+    lastmod = str(content.get("updatedAt") or "")[:10]
+
+    urls = [base, base + "works.html", base + "about.html", base + "contact.html"]
+    urls += [base + "work.html?slug=" + str(w.get("slug", "")) for w in works if w.get("slug")]
+
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for url in urls:
+        lines.append("  <url>")
+        lines.append("    <loc>%s</loc>" % url.replace("&", "&amp;"))
+        if lastmod:
+            lines.append("    <lastmod>%s</lastmod>" % lastmod)
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    (OUT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    robots = "\n".join([
+        "User-agent: *",
+        "Allow: /",
+        "",
+        "Sitemap: %ssitemap.xml" % base,
+        "",
+    ])
+    (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+
+    print("base url :", base)
+    print("sitemap  :", len(urls), "urls")
+    print("files    :", sum(1 for _ in OUT.rglob("*") if _.is_file()))
+
+
+if __name__ == "__main__":
+    main()

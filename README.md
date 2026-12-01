@@ -164,3 +164,23 @@ assets/
   (แต่จะเห็นเฉพาะข้อมูลใน `content.js` ตอนที่เปิดล่าสุด และอัปโหลดรูปไม่ได้)
 - ระบบหลังบ้านทำงานเฉพาะตอน `open-site.cmd` เปิดอยู่
 - ยังไม่ได้ deploy ขึ้นโฮสต์ใด ๆ — ถ้าจะขึ้นจริงต้องย้ายข้อมูลไปฐานข้อมูลบนเซิร์ฟเวอร์
+
+## ขึ้นเว็บจริงด้วย GitHub Pages
+
+ตัวเว็บเป็น static ล้วน (เนื้อหาฝังใน `assets/js/content.js` + รูปใน `assets/images/`) จึงขึ้น GitHub Pages ได้ทันที
+ส่วน `server.ps1` (หลังบ้าน, ฟอร์มติดต่อ, ผู้รับข่าวสาร) ใช้ได้เฉพาะในเครื่อง เพราะ Pages รันสคริปต์ไม่ได้
+
+1. สร้าง repository ชื่อ `baanelle` แบบ **Public** บน github.com (Pages ฟรีต้องเป็น public)
+2. ในโฟลเดอร์นี้รัน
+   ```bash
+   git remote add origin https://github.com/<username>/baanelle.git
+   git push -u origin main
+   ```
+3. ไปที่ **Settings → Pages → Build and deployment → Source** เลือก **GitHub Actions**
+4. รอ workflow “Deploy to GitHub Pages” ทำงานเสร็จ เว็บจะขึ้นที่ `https://<username>.github.io/baanelle/`
+
+ไฟล์ที่ Pages ใช้อัปโหลดถูกคัดลอกจาก `.github/build-pages.py` (เอาเฉพาะหน้าเว็บ + `assets/`)
+และสคริปต์เดียวกันสร้าง `sitemap.xml` / `robots.txt` ด้วย URL จริงของ repo ให้อัตโนมัติ — ไม่ต้องแก้โดเมนเอง
+ส่วน `data/messages.json`, `data/subscribers.json`, `data/admin.json` ถูกกันออกจาก git เพื่อไม่ให้ข้อมูลลูกค้าหลุด
+
+หมายเหตุ: บน Pages ฟอร์มติดต่อจะเปลี่ยนเป็นปุ่ม “ส่งทางอีเมลแทน” และช่องข่าวสารจะแจ้งให้ติดต่อทางอีเมล/ไลน์

@@ -5,3 +5,6 @@ dist
 *.log
 .freebuff/
 data/admin.json
+data/messages.json
+data/subscribers.json
+_site/

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f8f4ec" />
+    <title>ติดต่อและนัดชมโชว์รูม — BAANELLE Furniture Design</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BAANELLE Furniture Design" />
+    <meta property="og:locale" content="th_TH" />
+    <meta property="og:title" content="ติดต่อและนัดชมโชว์รูม — BAANELLE Furniture Design" />
+    <meta property="og:description" content="ปรึกษาการออกแบบเฟอร์นิเจอร์ตามสั่ง นัดชมโชว์รูมทองหล่อ หรือสอบถามราคาชิ้นงานที่สนใจ" />
+    <meta property="og:image" content="assets/images/showroom.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="description"
+      content="ติดต่อ BAANELLE เพื่อปรึกษาการออกแบบเฟอร์นิเจอร์ตามสั่ง นัดชมโชว์รูมทองหล่อ หรือสอบถามราคาชิ้นงานที่สนใจ"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body data-page="contact">
+    <div id="site-header"></div>
+
+    <main>
+      <section class="page-head">
+        <div class="wrap">
+          <p class="eyebrow" data-t="contact.eyebrow">ติดต่อ · Contact</p>
+          <h1 data-t="contact.title">คุยกันเรื่องพื้นที่ในบ้านคุณ</h1>
+          <p class="lede" data-t="contact.lede">
+            เล่าให้เราฟังว่ามีมุมไหนที่ยังไม่ลงตัว หรือส่งขนาดห้องมาให้ก็ได้
+            เราจะติดต่อกลับภายในหนึ่งวันทำการ พร้อมคำแนะนำเรื่องวัสดุและงบประมาณ
+          </p>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="contact">
+          <form class="form reveal" id="contact-form">
+            <div class="field--row">
+              <label class="field">
+                <span data-t="contact.nameLabel">ชื่อของคุณ</span>
+                <input type="text" name="name" required placeholder="เช่น คุณพิมพ์ชนก" autocomplete="name" />
+              </label>
+              <label class="field">
+                <span data-t="contact.contactLabel">เบอร์โทร อีเมล หรือ LINE</span>
+                <input type="text" name="contact" required placeholder="08x-xxx-xxxx" autocomplete="email" />
+              </label>
+            </div>
+            <label class="field">
+              <span data-t="contact.pieceLabel">ชิ้นงานที่สนใจ</span>
+              <select name="piece"></select>
+            </label>
+            <label class="field">
+              <span data-t="contact.messageLabel">รายละเอียด</span>
+              <textarea
+                name="message"
+                placeholder="ขนาดพื้นที่โดยประมาณ งบประมาณ และสิ่งที่คุณอยากได้"
+              ></textarea>
+            </label>
+            <button class="btn" type="submit" data-t="contact.submit">ส่งข้อความถึงสตูดิโอ</button>
+            <p class="form__status" id="form-status" role="status"></p>
+            <p class="form__note" data-t="contact.note">
+              ข้อความจะส่งเข้าอินบ็อกซ์ของสตูดิโอทันที และเราตอบกลับทุกฉบับภายใน 1 วันทำการ
+              — หรือทักไลน์และโทรหาเราได้ตามช่องทางด้านขวา
+            </p>
+          </form>
+
+          <aside class="contact-card reveal">
+            <h2 data-t="contact.cardTitle">สตูดิโอและโชว์รูม</h2>
+            <dl class="contact-list">
+              <div>
+                <dt>ที่อยู่</dt>
+                <dd id="contact-address">88/9 ซอยสุขุมวิท 49 (ทองหล่อ)<br />เขตวัฒนา กรุงเทพฯ 10110</dd>
+              </div>
+              <div>
+                <dt>เวลาเปิด</dt>
+                <dd id="contact-hours">พฤหัสบดี – อาทิตย์ · 10:00 – 19:00 น.<br />วันจันทร์ – พุธ เปิดเฉพาะนัดหมาย</dd>
+              </div>
+              <div>
+                <dt>โทร</dt>
+                <dd><a id="contact-phone" href="tel:+6621234567">02 123 4567</a></dd>
+              </div>
+              <div>
+                <dt>LINE</dt>
+                <dd id="contact-line">@baanelle</dd>
+              </div>
+              <div>
+                <dt>อีเมล</dt>
+                <dd><a id="contact-email" href="mailto:studio@baanelle.com">studio@baanelle.com</a></dd>
+              </div>
+            </dl>
+            <a class="btn btn--block" id="contact-map-link" href="https://maps.google.com/?q=ซอยสุขุมวิท+49+กรุงเทพฯ" target="_blank" rel="noopener" data-t="contact.mapBtn">เปิดแผนที่</a>
+          </aside>
+        </div>
+
+        <div class="contact-map reveal">
+          <img src="assets/images/showroom.jpg" alt="บรรยากาศภายในโชว์รูม BAANELLE ที่ทองหล่อ" loading="lazy" />
+        </div>
+
+        <ul class="promises">
+          <li class="promise">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9Z"/><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5Z"/></svg>
+            <div><h3 data-t="contact.promise1Title">ปรึกษาฟรี ไม่มีข้อผูกมัด</h3><p data-t="contact.promise1Body">นัดวัดพื้นที่และคุยเรื่องแบบได้ก่อนตัดสินใจทุกครั้ง</p></div>
+          </li>
+          <li class="promise">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <div><h3 data-t="contact.promise2Title">ใบเสนอราคาชัดเจน</h3><p data-t="contact.promise2Body">แจกแจงวัสดุ ค่าแรง และระยะเวลาผลิตครบถ้วนก่อนเริ่มงาน</p></div>
+          </li>
+          <li class="promise">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            <div><h3 data-t="contact.promise3Title">ส่งและติดตั้งในกรุงเทพฯ</h3><p data-t="contact.promise3Body">ทีมงานเราเองยกเข้าบ้าน ประกอบ และเก็บงานถึงที่</p></div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="assets/js/content.js"></script>
+    <script src="assets/js/text.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

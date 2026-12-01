@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f6efe1" />
+    <title>จัดการเว็บไซต์ — BAANELLE Furniture Design</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/css/fonts.css" />
+    <link rel="stylesheet" href="assets/css/admin.css" />
+  </head>
+  <body>
+    <p id="boot" class="boot">กำลังตรวจสอบสิทธิ์…</p>
+
+    <section id="login-view" class="login" hidden>
+      <form id="login-form" class="login__card" novalidate>
+        <p class="login__eyebrow">BAANELLE · ระบบหลังบ้าน</p>
+        <h1>เข้าสู่ระบบจัดการ</h1>
+        <p class="login__lede">จัดการผลงาน ข้อความหน้าเว็บ โลโก้ และข้อความจากลูกค้าได้จากหน้านี้</p>
+        <label class="field">
+          <span>รหัสผ่าน</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="login__error" id="login-error" role="alert"></p>
+        <button class="btn" type="submit" id="login-submit">เข้าสู่ระบบ</button>
+        <p class="login__hint">
+          ระบบนี้ทำงานในเครื่องคุณเท่านั้น ข้อมูลเก็บไว้ที่ <code>data/content.json</code>
+        </p>
+      </form>
+    </section>
+
+    <div id="dash-view" class="dash" hidden>
+      <header class="bar">
+        <div class="bar__brand">
+          <span class="bar__mark">B</span>
+          <span class="bar__text"><b>BAANELLE</b><small>จัดการผลงาน</small></span>
+        </div>
+        <div class="bar__search">
+          <input id="search" type="search" placeholder="ค้นหาชื่อผลงาน…" aria-label="ค้นหาผลงาน" />
+        </div>
+        <div class="bar__actions">
+          <a class="btn btn--ghost btn--sm" href="index.html" target="_blank" rel="noopener">ดูเว็บไซต์</a>
+          <button class="btn btn--ghost btn--sm" type="button" id="open-password">เปลี่ยนรหัสผ่าน</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="logout">ออกจากระบบ</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="side">
+          <div class="side__top">
+            <button class="btn btn--block" type="button" id="new-work">+ เพิ่มผลงานใหม่</button>
+            <p class="side__count" id="side-count"></p>
+          </div>
+          <ul class="side__list" id="work-list"></ul>
+          <div class="side__foot">
+            <button class="btn btn--ghost btn--block btn--sm" type="button" id="open-messages">
+              ข้อความติดต่อ <span class="pill" id="msg-badge" hidden>0</span>
+            </button>
+            <button class="btn btn--ghost btn--block btn--sm" type="button" id="open-text">
+              เนื้อหาหน้าเว็บ
+            </button>
+            <button class="btn btn--ghost btn--block btn--sm" type="button" id="open-subs">
+              ผู้รับข่าวสาร
+            </button>
+            <button class="btn btn--ghost btn--block btn--sm" type="button" id="open-logo">
+              โลโก้เว็บไซต์
+            </button>
+            <button class="btn btn--ghost btn--block btn--sm" type="button" id="manage-cats">
+              จัดการหมวดหมู่
+            </button>
+            <p class="side__hint">บันทึกแล้วเปิดหน้าเว็บอีกแท็บเพื่อดูผล · กด Ctrl+S เพื่อบันทึกเร็ว</p>
+          </div>
+        </aside>
+
+        <main class="main" id="main"></main>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="assets/js/text.js"></script>
+    <script src="assets/js/admin.js"></script>
+  </body>
+</html>

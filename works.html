@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f8f4ec" />
+    <title>ผลงานทั้งหมด — BAANELLE Furniture Design</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BAANELLE Furniture Design" />
+    <meta property="og:locale" content="th_TH" />
+    <meta property="og:title" content="ผลงานทั้งหมด — BAANELLE Furniture Design" />
+    <meta property="og:description" content="รวมผลงานเฟอร์นิเจอร์ไม้จริง ทั้งงานผลิตตามสั่งและงานออกแบบสำหรับบ้านจริง" />
+    <meta property="og:image" content="assets/images/showroom.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="description"
+      content="รวมผลงานเฟอร์นิเจอร์ไม้จริงของ BAANELLE โซฟา เก้าอี้ โต๊ะ ตู้และชั้นวาง เตียง และโคมไฟ ทั้งงานผลิตตามสั่งและงานออกแบบสำหรับบ้านจริง"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body data-page="works">
+    <div id="site-header"></div>
+
+    <main>
+      <section class="page-head">
+        <div class="wrap">
+          <p class="eyebrow" data-t="works.eyebrow">ผลงาน · Portfolio</p>
+          <h1 data-t="works.title">ผลงานที่ส่งถึงบ้านจริง</h1>
+          <p class="lede" data-t="works.lede">
+            ทุกชิ้นในหน้านี้ผลิตในเวิร์กช็อปของเราเอง เลือกดูตามหมวด หรือบอกเราได้เลยว่าอยากได้อะไร
+            เราปรับขนาด วัสดุ และสีให้เข้ากับพื้นที่ของคุณได้เสมอ
+          </p>
+
+          <div class="toolbar">
+            <div class="chips" id="filter-chips" role="group" aria-label="กรองตามหมวดหมู่"></div>
+            <div style="display: flex; align-items: center; gap: 14px">
+              <span class="count" id="result-count"></span>
+              <label>
+                <span class="sr-only">เรียงลำดับ</span>
+                <select class="select" id="sort-select">
+                  <option value="new">ใหม่ล่าสุด</option>
+                  <option value="price-asc">ราคา: ต่ำไปสูง</option>
+                  <option value="price-desc">ราคา: สูงไปต่ำ</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid-works" id="works-grid"></div>
+
+          <noscript>
+            <p class="lede" style="margin-top: 24px">
+              หน้านี้ต้องใช้ JavaScript ในการแสดงรายการผลงาน โทรหาเราได้ที่ 02 123 4567 เพื่อสอบถามข้อมูลผลงานทุกชิ้น
+            </p>
+          </noscript>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="cta">
+          <img src="assets/images/workshop.jpg" alt="" loading="lazy" />
+          <div class="cta__inner">
+            <p class="eyebrow" data-t="works.ctaEyebrow">ไม่เจอสิ่งที่ต้องการ?</p>
+            <h2 data-t="works.ctaTitle">เราออกแบบชิ้นใหม่ให้เข้ากับพื้นที่คุณได้</h2>
+            <p data-t="works.ctaBody">
+              ส่งขนาดห้อง รูปพื้นที่ หรือแม้แต่ภาพที่คุณชอบมาให้เรา แล้วเราจะเสนองานออกแบบพร้อมวัสดุและงบประมาณให้ก่อนตัดสินใจ
+            </p>
+            <div class="cta__actions">
+              <a class="btn" href="contact.html" data-t="works.ctaBtn1">คุยกับนักออกแบบ</a>
+              <a class="btn btn--ghost" href="about.html" data-t="works.ctaBtn2">รู้จักสตูดิโอ</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="assets/js/content.js"></script>
+    <script src="assets/js/text.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

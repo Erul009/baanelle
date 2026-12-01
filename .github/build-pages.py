@@ -16,6 +16,7 @@ OUT = ROOT / "_site"
 PAGES = ["index.html", "works.html", "work.html", "about.html", "contact.html", "404.html"]
 EXTRA = ["favicon.svg", ".nojekyll"]
 DIRS = ["assets"]
+FILES_IN_DATA = ["site.json"]  # โลโก้/ไอคอนที่ตั้งไว้ในหลังบ้าน (ไม่มีข้อมูลลูกค้า)
 
 
 def base_url():
@@ -54,6 +55,13 @@ def main():
         src = ROOT / name
         if src.is_dir():
             shutil.copytree(src, OUT / name, dirs_exist_ok=True)
+
+    # คัดลอก data/site.json ไปด้วย เพื่อให้เว็บบน Pages ใช้โลโก้เดียวกันกับหลังบ้าน
+    for name in FILES_IN_DATA:
+        src = ROOT / "data" / name
+        if src.exists():
+            (OUT / "data").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, OUT / "data" / name)
 
     base = base_url()
     content = read_content()

@@ -118,8 +118,9 @@
   }
 
   function loadSite() {
-    if (!hasApi()) return Promise.resolve();
-    return fetch('api/site', { headers: { Accept: 'application/json' } })
+    // บน Pages อ่านโลโก้/ไอคอนจากไฟล์ data/site.json ที่ build คัดลอกมาด้วย
+    var url = hasApi() ? 'api/site' : 'data/site.json';
+    return fetch(url, { headers: { Accept: 'application/json' } })
       .then(function (res) {
         return res.ok ? res.json() : null;
       })
@@ -129,7 +130,7 @@
         SITE.icon = data.icon || '';
       })
       .catch(function () {
-        /* ไม่มีเซิร์ฟเวอร์ = ใช้โลโก้ SVG เดิม */
+        /* ไม่มีเซิร์ฟเวอร์/ไฟล์ = ใช้โลโก้ SVG เดิม */
       });
   }
 

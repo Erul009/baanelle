@@ -163,9 +163,11 @@ assets/
 - หน้าเว็บใช้ JavaScript แบบ classic script จึงเปิด `index.html` ตรง ๆ ผ่าน `file://` ได้
   (แต่จะเห็นเฉพาะข้อมูลใน `content.js` ตอนที่เปิดล่าสุด และอัปโหลดรูปไม่ได้)
 - ระบบหลังบ้านทำงานเฉพาะตอน `open-site.cmd` เปิดอยู่
-- ยังไม่ได้ deploy ขึ้นโฮสต์ใด ๆ — ถ้าจะขึ้นจริงต้องย้ายข้อมูลไปฐานข้อมูลบนเซิร์ฟเวอร์
+- เว็บจริงอยู่บน GitHub Pages: <https://erul009.github.io/baanelle/> (เฉพาะหน้าเว็บ static ส่วนหลังบ้านยังต้องรันในเครื่อง)
 
 ## ขึ้นเว็บจริงด้วย GitHub Pages
+
+**เว็บจริง: <https://erul009.github.io/baanelle/>**
 
 ตัวเว็บเป็น static ล้วน (เนื้อหาฝังใน `assets/js/content.js` + รูปใน `assets/images/`) จึงขึ้น GitHub Pages ได้ทันที
 ส่วน `server.ps1` (หลังบ้าน, ฟอร์มติดต่อ, ผู้รับข่าวสาร) ใช้ได้เฉพาะในเครื่อง เพราะ Pages รันสคริปต์ไม่ได้
@@ -178,6 +180,7 @@ assets/
    ```
 3. ไปที่ **Settings → Pages → Build and deployment → Source** เลือก **GitHub Actions**
 4. รอ workflow “Deploy to GitHub Pages” ทำงานเสร็จ เว็บจะขึ้นที่ `https://<username>.github.io/baanelle/`
+   (ของโปรเจกต์นี้คือ <https://erul009.github.io/baanelle/> — ทุกครั้งที่ push ขึ้น `main` workflow จะ deploy ใหม่ให้อัตโนมัติ)
 
 ไฟล์ที่ Pages ใช้อัปโหลดถูกคัดลอกจาก `.github/build-pages.py` (เอาเฉพาะหน้าเว็บ + `assets/`)
 และสคริปต์เดียวกันสร้าง `sitemap.xml` / `robots.txt` ด้วย URL จริงของ repo ให้อัตโนมัติ — ไม่ต้องแก้โดเมนเอง

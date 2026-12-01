@@ -112,7 +112,13 @@
     }
   }
 
+  /* บน GitHub Pages ไม่มี backend — ข้ามการเรียก API ไปเลย จะได้ไม่มี 404 ใน console */
+  function hasApi() {
+    return !/\.github\.io$/i.test(location.hostname);
+  }
+
   function loadSite() {
+    if (!hasApi()) return Promise.resolve();
     return fetch('api/site', { headers: { Accept: 'application/json' } })
       .then(function (res) {
         return res.ok ? res.json() : null;
@@ -148,6 +154,7 @@
   }
 
   function loadPages() {
+    if (!hasApi()) return Promise.resolve();
     return fetch('api/pages', { headers: { Accept: 'application/json' } })
       .then(function (res) {
         return res.ok ? res.json() : null;

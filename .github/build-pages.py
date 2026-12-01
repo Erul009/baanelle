@@ -23,7 +23,9 @@ def base_url():
     repo = (os.environ.get("GITHUB_REPOSITORY") or "").split("/")[-1]
     if not owner:
         raise SystemExit("ไม่พบ GITHUB_REPOSITORY_OWNER — สคริปต์นี้ออกแบบให้รันบน GitHub Actions")
-    if repo.lower() == owner.lower() + ".github.io":
+    owner = owner.lower()  # GitHub Pages ใช้ host ตัวพิมพ์เล็ก
+    repo = repo.lower()
+    if repo == owner + ".github.io":
         return "https://%s.github.io/" % owner
     return "https://%s.github.io/%s/" % (owner, repo)
 

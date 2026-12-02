@@ -479,7 +479,32 @@
     );
   }
 
+  /* รูปสินค้าที่ยาวเกิน 4:5 ให้ครอปเฉพาะขอบบนที่ว่าง (ยึดล่าง) เพื่อไม่ให้การ์ดสูงเกิน */
+  function fitCards() {
+    var imgs = document.querySelectorAll('.grid-works--gallery .card__media img');
+    Array.prototype.forEach.call(imgs, function (img) {
+      function apply() {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        var media = img.parentNode;
+        if (img.naturalHeight / img.naturalWidth > 1.25) {
+          media.style.aspectRatio = '4 / 5';
+          img.style.height = '100%';
+          img.style.objectFit = 'cover';
+          img.style.objectPosition = 'center bottom';
+        } else {
+          media.style.aspectRatio = '';
+          img.style.height = '';
+          img.style.objectFit = '';
+          img.style.objectPosition = '';
+        }
+      }
+      if (img.complete) apply();
+      else img.addEventListener('load', apply);
+    });
+  }
+
   function observeReveal() {
+    fitCards();
     var items = document.querySelectorAll('.reveal:not(.is-in)');
     if (!('IntersectionObserver' in window)) {
       items.forEach(function (n) {

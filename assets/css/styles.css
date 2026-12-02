@@ -717,7 +717,7 @@ section[id] {
 
 .card__media {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--cream-2);
@@ -726,52 +726,19 @@ section[id] {
 .card__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.9s var(--ease);
-}
-
-/* หน้ารวมผลงานทั้งหมด: เรียงแบบนิตยสาร ให้เห็นรูปครบทั้งใบโดยไม่ถูกครอป */
-.grid-works--gallery {
-  display: block;
-  columns: 2;
-  column-gap: 18px;
-}
-
-@media (min-width: 720px) {
-  .grid-works--gallery {
-    column-gap: 24px;
-  }
-}
-
-@media (min-width: 1040px) {
-  .grid-works--gallery {
-    columns: 3;
-  }
-}
-
-.grid-works--gallery .card {
-  break-inside: avoid;
-  margin-bottom: 34px;
-}
-
-.grid-works--gallery .card__media {
-  aspect-ratio: auto;
-}
-
-.grid-works--gallery .card__media img {
-  height: auto;
-  object-fit: fill;
 }
 
 .card__noimg {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   background: linear-gradient(135deg, var(--cream-2), var(--cream-3));
 }
 
 .card:hover .card__media img {
-  transform: scale(1.045);
+  transform: scale(1.03);
 }
 
 .card__tag {
